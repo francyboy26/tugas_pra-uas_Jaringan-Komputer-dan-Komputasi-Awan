@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # 1. Service untuk Aplikasi Kamu
+  web-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: web_app_arya
+    ports:
+      - "9898:80" # Mengaitkan port 3000 server ke port 3000 container
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=database_postgres # Nama host disamakan dengan nama service DB di bawah
+      - DB_PORT=5432
+      - DB_USER=arya
+      - DB_PASSWORD=abimanyu
+      - DB_NAME=arya_lingga_abimanyu
+    depends_on:
+      - database_postgres # Aplikasi baru jalan setelah DB siap
+    networks:
+      - jaringan-aplikasi
+
+  # 2. Service untuk Database PostgreSQL
+  database_postgres:
+    image: postgres:16-alpine
+    container_name: db_postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: arya
+      POSTGRES_PASSWORD: abimanyu
+      POSTGRES_DB: arya_lingga_abimanyu
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Biar data DB tidak hilang saat container mati
+    networks:
+      - jaringan-aplikasi
+
+# Tempat menyimpan data database secara permanen di server
+volumes:
+  postgres_data:
+
+# Jaringan virtual agar aplikasi dan DB bisa saling berkomunikasi
+networks:
+  jaringan-aplikasi:
+    driver: bridge
+
